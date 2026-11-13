@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Científica con WebAssembly | Proyecto Base</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="page-container">
+    <header class="app-header">
+      <div class="header-content">
+        <span class="badge badge-wasm">WebAssembly + JavaScript</span>
+        <h1>Calculadora Científica</h1>
+        <p class="subtitle">Taller Práctico de Integración WebAssembly</p>
+      </div>
+      <div id="wasm-status-card" class="status-card status-loading">
+        <span class="status-indicator"></span>
+        <span id="wasm-status-text">Cargando módulo WASM...</span>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- Calculadora -->
+      <section class="calculator-section">
+        <div class="calculator">
+          <!-- Pantalla -->
+          <div class="display">
+            <div id="previous-operand" class="previous-operand"></div>
+            <div id="current-operand" class="current-operand">0</div>
+          </div>
+
+          <!-- Teclado de la calculadora -->
+          <div class="keypad">
+            <!-- Fila 1: Operaciones científicas y borrado -->
+            <button class="btn btn-sci" data-action="power" title="Potencia (xʸ)">xʸ</button>
+            <button class="btn btn-sci" data-action="sqrt" title="Raíz Cuadrada (√x)">√x</button>
+            <button class="btn btn-sci" data-action="factorial" title="Factorial (n!)">n!</button>
+            <button class="btn btn-danger" data-action="clear-all" title="Limpiar Todo">AC</button>
+
+            <!-- Fila 2: 7, 8, 9, División -->
+            <button class="btn btn-num" data-num="7">7</button>
+            <button class="btn btn-num" data-num="8">8</button>
+            <button class="btn btn-num" data-num="9">9</button>
+            <button class="btn btn-op" data-operation="dividir" title="Dividir">÷</button>
+
+            <!-- Fila 3: 4, 5, 6, Multiplicación -->
+            <button class="btn btn-num" data-num="4">4</button>
+            <button class="btn btn-num" data-num="5">5</button>
+            <button class="btn btn-num" data-num="6">6</button>
+            <button class="btn btn-op" data-operation="multiplicar" title="Multiplicar">×</button>
+
+            <!-- Fila 4: 1, 2, 3, Resta -->
+            <button class="btn btn-num" data-num="1">1</button>
+            <button class="btn btn-num" data-num="2">2</button>
+            <button class="btn btn-num" data-num="3">3</button>
+            <button class="btn btn-op" data-operation="restar" title="Restar">−</button>
+
+            <!-- Fila 5: 0, Punto, Cambio Signo, Suma -->
+            <button class="btn btn-num" data-num="0">0</button>
+            <button class="btn btn-num" data-action="decimal">.</button>
+            <button class="btn btn-num" data-action="sign">±</button>
+            <button class="btn btn-op" data-operation="sumar" title="Sumar">+</button>
+
+            <!-- Fila 6: Botón Igual y Borrar Entrada -->
+            <button class="btn btn-secondary" data-action="clear-entry" title="Borrar Entrada">CE</button>
+            <button class="btn btn-equals" data-action="equals" title="Calcular Resultado">=</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Control y Diagnóstico pedagógico -->
+      <aside class="panel-section">
+        <!-- Estado de las funciones exportadas -->
+        <div class="card">
+          <h2>Módulo WebAssembly (calculator.wasm)</h2>
+          <p class="card-desc">Estado de las funciones cargadas desde la memoria de WebAssembly:</p>
+          <ul id="functions-list" class="functions-list">
+            <li data-fn="sumar"><span class="badge-tag">sumar</span> <span class="tag-status">Verificando...</span></li>
+            <li data-fn="restar"><span class="badge-tag">restar</span> <span class="tag-status">Verificando...</span></li>
+            <li data-fn="multiplicar"><span class="badge-tag">multiplicar</span> <span class="tag-status">Verificando...</span></li>
+            <li data-fn="dividir"><span class="badge-tag">dividir</span> <span class="tag-status">Verificando...</span></li>
+            <li data-fn="potencia"><span class="badge-tag">potencia</span> <span class="tag-status">Pendiente (Actividad 2)</span></li>
+            <li data-fn="raiz_cuadrada"><span class="badge-tag">raiz_cuadrada</span> <span class="tag-status">Pendiente (Actividad 2)</span></li>
+            <li data-fn="factorial"><span class="badge-tag">factorial</span> <span class="tag-status">Pendiente (Actividad 2)</span></li>
+          </ul>
+        </div>
+
+        <!-- Consola de registro de operaciones -->
+        <div class="card">
+          <h2>Registro de Llamadas (JS &harr; WASM)</h2>
+          <p class="card-desc">Muestra cada invocación realizada desde JavaScript hacia WebAssembly:</p>
+          <div id="log-console" class="log-console">
+            <div class="log-entry log-system">Esperando inicialización del módulo WASM...</div>
+          </div>
+          <button id="btn-clear-log" class="btn-sm">Limpiar Registro</button>
+        </div>
+
+        <!-- Módulo de Benchmark (Actividad 5) -->
+        <div class="card">
+          <h2>Actividad 5: Comparativa JS vs WASM</h2>
+          <p class="card-desc">Ejecuta millones de iteraciones para comparar tiempos de ejecución:</p>
+          <div class="benchmark-controls">
+            <label for="bench-operation">Operación:</label>
+            <select id="bench-operation">
+              <option value="sumar">Suma básica (a + b)</option>
+              <option value="factorial">Factorial iterativo (n entre 10 y 20)</option>
+            </select>
+            <button id="btn-run-benchmark" class="btn-primary">Ejecutar Benchmark</button>
+          </div>
+          <div id="benchmark-results" class="benchmark-results">
+            <div class="bench-col">
+              <span class="bench-label">JavaScript Puro:</span>
+              <span id="bench-js-time" class="bench-time">-</span>
+            </div>
+            <div class="bench-col">
+              <span class="bench-label">WebAssembly (C):</span>
+              <span id="bench-wasm-time" class="bench-time">-</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <p>Taller Práctico de WebAssembly &bull; Ingeniería de Software &bull; Uso con fines académicos</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

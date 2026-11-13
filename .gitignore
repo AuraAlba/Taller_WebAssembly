@@ -1,0 +1,16 @@
+# Dependencias y temporales
+node_modules/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Entornos de desarrollo
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Temporales de compilación
+*.o
+*.obj
