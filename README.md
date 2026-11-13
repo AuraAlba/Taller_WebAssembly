@@ -26,7 +26,7 @@ Para facilitar el desarrollo del taller, todas las guías e instrucciones están
 ├── solucion/
 │   └── calculator.wasm          # Salida generada por el estudiante; no sobrescribe wasm/
 ├── tests/
-│   └── casos.js                 # 18 casos; acepta ruta opcional al WASM
+│   └── casos.js                 # 16 casos CP-01 a CP-16; acepta ruta opcional al WASM
 ├── wasm/
 │   ├── calculator.wasm          # Módulo binario WebAssembly (funcional desde el inicio)
 │   └── calculator.wat           # Representación textual en formato WAT
@@ -74,6 +74,6 @@ Completa las actividades en `src/calculator.c` y `js/app.js`. El starter conserv
    - **En Windows (PowerShell):** `.\scripts\build.ps1`
    - **En Windows (CMD):** `scripts\build.bat`
    - **En Linux / macOS:** `./scripts/build.sh`
-3. Ejecuta `node tests/casos.js solucion/calculator.wasm` para validar los 18 casos. Al inicio, los casos científicos fallarán hasta que completes la implementación.
+3. Ejecuta `node tests/casos.js solucion/calculator.wasm` para validar los 16 casos CP-01 a CP-16. Al inicio, los casos científicos fallarán hasta que completes la implementación.
 
 Consulta la **[GUIA_TALLER.md](./GUIA_TALLER.md)** para comenzar con la **Actividad 1**.

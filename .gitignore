@@ -14,3 +14,6 @@ Thumbs.db
 # Temporales de compilación
 *.o
 *.obj
+
+# WASM compilado por cada estudiante
+solucion/

@@ -39,28 +39,58 @@ const elements = {
 
 async function cargarWebAssembly() {
   try {
-    agregarLog('Iniciando carga de wasm/calculator.wasm...', 'system');
-    
-    let wasmModule;
-    const wasmPath = 'wasm/calculator.wasm';
+    agregarLog('Buscando primero solucion/calculator.wasm y luego wasm/calculator.wasm...', 'system');
 
-    // Intento 1: instantiateStreaming (estándar moderno y óptimo)
-    if (WebAssembly.instantiateStreaming) {
+    const wasmCandidates = ['solucion/calculator.wasm', 'wasm/calculator.wasm'];
+    let wasmModule;
+    let wasmPath;
+    let lastError;
+
+    for (const candidate of wasmCandidates) {
       try {
-        wasmModule = await WebAssembly.instantiateStreaming(fetch(wasmPath));
-      } catch (streamError) {
-        console.warn('instantiateStreaming falló, reintentando con ArrayBuffer...', streamError);
+        let candidateModule;
+
+        if (WebAssembly.instantiateStreaming) {
+          try {
+            const response = await fetch(candidate);
+            if (!response.ok) {
+              throw new Error(`No se pudo obtener ${candidate}. Código HTTP: ${response.status}`);
+            }
+            candidateModule = await WebAssembly.instantiateStreaming(response);
+          } catch (streamError) {
+            console.warn(`instantiateStreaming falló para ${candidate}; se probará ArrayBuffer.`, streamError);
+          }
+        }
+
+        if (!candidateModule) {
+          const response = await fetch(candidate);
+          if (!response.ok) {
+            throw new Error(`No se pudo obtener ${candidate}. Código HTTP: ${response.status}`);
+          }
+          const bytes = await response.arrayBuffer();
+          candidateModule = await WebAssembly.instantiate(bytes);
+        }
+
+        const candidateExports = candidateModule.instance.exports;
+        const requiredFunctions = ['sumar', 'restar', 'multiplicar', 'dividir', 'potencia', 'raiz_cuadrada', 'factorial'];
+        const missingFunctions = requiredFunctions.filter((name) =>
+          typeof (candidateExports[name] || candidateExports[`_${name}`]) !== 'function'
+        );
+        if (missingFunctions.length > 0) {
+          throw new Error(`Faltan funciones exportadas: ${missingFunctions.join(', ')}`);
+        }
+
+        wasmModule = candidateModule;
+        wasmPath = candidate;
+        break;
+      } catch (error) {
+        lastError = error;
+        console.warn(`No se pudo cargar ${candidate}; se intentará el siguiente módulo.`, error);
       }
     }
 
-    // Intento 2: ArrayBuffer clásico
     if (!wasmModule) {
-      const response = await fetch(wasmPath);
-      if (!response.ok) {
-        throw new Error(`No se pudo obtener ${wasmPath}. Código HTTP: ${response.status}`);
-      }
-      const bytes = await response.arrayBuffer();
-      wasmModule = await WebAssembly.instantiate(bytes);
+      throw lastError || new Error('No se pudo cargar ningún módulo WebAssembly.');
     }
 
     const rawExports = wasmModule.instance.exports;
@@ -83,7 +113,7 @@ async function cargarWebAssembly() {
     // Actualizar interfaz
     elements.wasmStatusCard.className = 'status-card status-ready';
     elements.wasmStatusText.textContent = 'Módulo WASM Activo y Conectado';
-    agregarLog('Módulo calculator.wasm cargado e instanciado exitosamente.', 'wasm');
+    agregarLog(`Módulo WebAssembly cargado desde ${wasmPath}.`, 'wasm');
 
     actualizarListaFunciones();
 

@@ -107,9 +107,13 @@ Todos los elementos del taller se encuentran en esta carpeta:
 │   └── app.js                   # Orquestación de interfaz, eventos y WASM (Actividad 3)
 ├── src/
 │   └── calculator.c             # Funciones matemáticas en C (Actividad 2)
+├── solucion/
+│   └── calculator.wasm          # Salida de compilación del estudiante (ignorada por Git)
 ├── wasm/
 │   ├── calculator.wasm          # Binario WASM inicial precompilado y funcional
 │   └── calculator.wat           # Representación textual en formato WAT para estudio
+├── tests/
+│   └── casos.js                 # 16 pruebas CP-01 a CP-16 para el módulo WASM
 ├── scripts/
 │   ├── build.bat                # Script de compilación Windows CMD
 │   ├── build.ps1                # Script de compilación Windows PowerShell
@@ -225,6 +229,13 @@ Ejecuta cada uno de los siguientes 16 casos de prueba en tu calculadora. Registr
 | **CP-14** | Potencia negativa | `0.5 ^ (-2)` | `4` | | $(1/2)^{-2} = 2^2 = 4$. |
 | **CP-15** | Base neg. / exp. dec. | `(-4) ^ 0.5` | `Error: Indefinido` | | Equivalente a $\sqrt{-4}$; retorna `NAN`. |
 | **CP-16** | Factorial entrada enorme | `1000000000!` | `Error: Infinito` (respuesta instantánea) | | $n > 170$ desborda a `Infinity`. Si la página se congela, falta el corte `if (n > 170.0)` antes del bucle. |
+
+También puedes ejecutar los mismos 16 casos directamente contra un módulo compilado. El argumento es opcional y, si se omite, se usa el WASM base:
+
+```bash
+node tests/casos.js
+node tests/casos.js solucion/calculator.wasm
+```
 
 ---
 

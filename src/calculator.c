@@ -9,7 +9,7 @@
  * Compilación a WASM con Emscripten:
  *   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
  *        -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_raiz_cuadrada','_factorial']" \
- *        -o wasm/calculator.wasm
+ *        -o solucion/calculator.wasm
  * ====================================================================
  */
 

@@ -119,7 +119,7 @@ Si ves esa información, **tu entorno de compilación WebAssembly está 100% ope
 
 ## 6. ¿Cómo compilar el proyecto del taller?
 
-Cuando estés ubicado en la carpeta del proyecto de la calculadora (`repo-1-proyecto-base`), asegúrate de haber ejecutado el Paso 4 en esa terminal y corre cualquiera de las siguientes alternativas:
+Cuando estés ubicado en la carpeta del proyecto de la calculadora (`Taller_WebAssembly`), asegúrate de haber ejecutado el Paso 4 en esa terminal y corre cualquiera de las siguientes alternativas:
 
 1. **Mediante el script automatizado para PowerShell:**
    ```powershell
