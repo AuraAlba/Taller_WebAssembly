@@ -8,7 +8,7 @@
 
 ## 1. Planificación: ¿Qué instalar ANTES de la clase y qué hacer EN clase?
 
-Para evitar saturar la red del aula universitaria y optimizar el tiempo del taller (2 horas), el proceso se divide en dos fases:
+Para evitar saturar la red del aula y aprovechar el taller de 45 minutos, instala Emscripten antes de la sesión. El proceso se divide en dos fases:
 
 ```
 [ANTES DE CLASE EN CASA]                        [DURANTE EL TALLER]

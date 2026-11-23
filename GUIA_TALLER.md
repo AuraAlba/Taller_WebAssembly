@@ -2,7 +2,7 @@
 
 **Asignatura:** Desarrollo de Software / Tecnologías Web  
 **Nivel:** Intermedio - Básico  
-**Duración Estimada:** 2 horas (120 minutos)  
+**Duración Estimada:** 45 minutos (5 + 12 + 10 + 10 + 8)
 **Tecnologías:** C, WebAssembly (WASM), Formato WAT, JavaScript (ES6+), HTML5, CSS3, Emscripten  
 **Ubicación de archivos:** Todos los archivos del proyecto, la guía del taller y la guía de instalación se encuentran centralizados en esta misma carpeta.
 
@@ -60,7 +60,7 @@ En este taller construirás una **Calculadora Científica Híbrida**:
 
 ## 3. Preparación del Entorno: ¿Qué hacer ANTES y DURANTE la clase?
 
-Para asegurar que los 120 minutos se aprovechen en el desarrollo práctico, la preparación se divide en dos fases:
+Para aprovechar los 45 minutos de trabajo práctico, instala y activa Emscripten antes de la sesión. La preparación se divide en dos fases:
 
 ### Fase A: Preparación en Casa (ANTES de la sesión)
 Debes traer instalado en tu equipo:
@@ -127,7 +127,7 @@ Todos los elementos del taller se encuentran en esta carpeta:
 
 ## 5. Actividades del Taller Paso a Paso
 
-### Actividad 1. Reconocimiento de la Arquitectura y Observación de WAT en DevTools (20 minutos)
+### Actividad 1. Reconocimiento de la Arquitectura y Observación de WAT en DevTools (5 minutos)
 
 1. **Iniciar el servidor local:**  
    Haz clic derecho en `index.html` > **Open with Live Server** (o ejecuta en terminal `python -m http.server 8000`).  
@@ -151,7 +151,7 @@ Todos los elementos del taller se encuentran en esta carpeta:
 
 ---
 
-### Actividad 2. Implementación de Funciones Científicas en C (30 minutos)
+### Actividad 2. Implementación de Funciones Científicas en C (12 minutos)
 
 Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques marcados con `TODO` y completa las tres operaciones científicas:
 
@@ -175,7 +175,7 @@ Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques mar
 
 ---
 
-### Actividad 3. Compilación e Integración con JavaScript (30 minutos)
+### Actividad 3. Compilación e Integración con JavaScript (10 minutos)
 
 1. **Compilar el archivo en C a WebAssembly:**  
    Con tu terminal de VS Code y el entorno de Emscripten activo, ejecuta:
@@ -207,7 +207,7 @@ Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques mar
 
 ---
 
-### Actividad 4. Validación Rigurosa y Pruebas de Borde (20 minutos)
+### Actividad 4. Validación Rigurosa y Pruebas de Borde (10 minutos)
 
 Ejecuta cada uno de los siguientes 16 casos de prueba en tu calculadora. Registra en tu informe los resultados obtenidos y la justificación técnica de lo ocurrido:
 
@@ -239,7 +239,7 @@ node tests/casos.js solucion/calculator.wasm
 
 ---
 
-### Actividad 5. Análisis de Rendimiento y Sobrecarga de Frontera (Benchmark) (20 minutos)
+### Actividad 5. Análisis de Rendimiento y Sobrecarga de Frontera (Benchmark) (8 minutos)
 
 En el panel inferior encontrarás el módulo de **Benchmark**. Un microbenchmark mal diseñado produce conclusiones falsas, por eso este aplica estas reglas de medición:
 1. **Fase de calentamiento (*warm-up*):** Ejecuta 200,000 operaciones no cronometradas para que el compilador JIT (TurboFan en Chrome, IonMonkey en Firefox) compile a código máquina y la CPU estabilice su frecuencia.
