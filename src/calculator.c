@@ -8,7 +8,7 @@
  * 
  * Compilación a WASM con Emscripten:
  *   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
- *        -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_raiz_cuadrada','_factorial']" \
+ *        -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" \
  *        -o solucion/calculator.wasm
  * ====================================================================
  */
@@ -93,24 +93,7 @@ double potencia(double base, double exponente) {
 }
 
 /**
- * TODO: Actividad 2.2 - Raíz Cuadrada
- * Calcula la raíz cuadrada de un número real no negativo.
- * 
- * Consideraciones para el estudiante:
- * 1. Puedes utilizar sqrt(numero) de <math.h>.
- * 2. Si el número es negativo (numero < 0.0), no tiene raíz real:
- *    debes retornar la constante NAN (Not a Number, disponible en <math.h>).
- * 
- * Reemplaza el 'return 0.0;' con tu implementación.
- */
-WASM_EXPORT
-double raiz_cuadrada(double numero) {
-    // >>> INSERTA TU CÓDIGO AQUÍ (Actividad 2.2) <<<
-    return 0.0;
-}
-
-/**
- * TODO: Actividad 2.3 - Factorial
+ * TODO: Actividad 2.2 - Factorial
  * Calcula el factorial de un número entero no negativo n (n!).
  * Ejemplo: 5! = 5 * 4 * 3 * 2 * 1 = 120.
  * 
@@ -135,6 +118,6 @@ double raiz_cuadrada(double numero) {
  */
 WASM_EXPORT
 double factorial(double n) {
-    // >>> INSERTA TU CÓDIGO AQUÍ (Actividad 2.3) <<<
+    // >>> INSERTA TU CÓDIGO AQUÍ (Actividad 2.2) <<<
     return 0.0;
 }

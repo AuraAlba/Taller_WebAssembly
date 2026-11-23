@@ -87,19 +87,15 @@ async function runSuite() {
     ['CP-01 Suma básica 15.5 + 4.5', () => exports.sumar(15.5, 4.5), 20],
     ['CP-02 División por cero 8 / 0', () => exports.dividir(8, 0), Infinity],
     ['CP-03 Indeterminación 0 / 0', () => exports.dividir(0, 0), NaN],
-    ['CP-04 Raíz de positivo sqrt(144)', () => exports.raiz_cuadrada(144), 12],
-    ['CP-05 Raíz de decimal sqrt(0.25)', () => exports.raiz_cuadrada(0.25), 0.5],
-    ['CP-06 Raíz de cero sqrt(0)', () => exports.raiz_cuadrada(0), 0],
-    ['CP-07 Raíz de negativo sqrt(-9)', () => exports.raiz_cuadrada(-9), NaN],
-    ['CP-08 Factorial de cero 0!', () => exports.factorial(0), 1],
-    ['CP-09 Factorial de negativo (-4)!', () => exports.factorial(-4), NaN],
-    ['CP-10 Factorial de decimal 5.5!', () => exports.factorial(5.5), NaN],
-    ['CP-11 Factorial límite 170!', () => exports.factorial(170), 7.257415615307994e306],
-    ['CP-12 Factorial overflow 171!', () => exports.factorial(171), Infinity],
-    ['CP-13 Potencia cero 50^0', () => exports.potencia(50, 0), 1],
-    ['CP-14 Potencia negativa 0.5^-2', () => exports.potencia(0.5, -2), 4],
-    ['CP-15 Base negativa y exponente decimal (-4)^0.5', () => exports.potencia(-4, 0.5), NaN],
-    ['CP-16 Factorial entrada enorme 1000000000!', () => factorialWithDeadline(wasmPath), Infinity]
+    ['CP-04 Factorial de cero 0!', () => exports.factorial(0), 1],
+    ['CP-05 Factorial de negativo (-4)!', () => exports.factorial(-4), NaN],
+    ['CP-06 Factorial de decimal 5.5!', () => exports.factorial(5.5), NaN],
+    ['CP-07 Factorial límite 170!', () => exports.factorial(170), 7.257415615307994e306],
+    ['CP-08 Factorial overflow 171!', () => exports.factorial(171), Infinity],
+    ['CP-09 Potencia cero 50^0', () => exports.potencia(50, 0), 1],
+    ['CP-10 Potencia negativa 0.5^-2', () => exports.potencia(0.5, -2), 4],
+    ['CP-11 Base negativa y exponente decimal (-4)^0.5', () => exports.potencia(-4, 0.5), NaN],
+    ['CP-12 Factorial entrada enorme 1000000000!', () => factorialWithDeadline(wasmPath), Infinity]
   ];
 
   let failed = 0;

@@ -72,7 +72,7 @@ async function cargarWebAssembly() {
         }
 
         const candidateExports = candidateModule.instance.exports;
-        const requiredFunctions = ['sumar', 'restar', 'multiplicar', 'dividir', 'potencia', 'raiz_cuadrada', 'factorial'];
+        const requiredFunctions = ['sumar', 'restar', 'multiplicar', 'dividir', 'potencia', 'factorial'];
         const missingFunctions = requiredFunctions.filter((name) =>
           typeof (candidateExports[name] || candidateExports[`_${name}`]) !== 'function'
         );
@@ -104,7 +104,6 @@ async function cargarWebAssembly() {
       multiplicar: rawExports.multiplicar || rawExports._multiplicar,
       dividir: rawExports.dividir || rawExports._dividir,
       potencia: rawExports.potencia || rawExports._potencia,
-      raiz_cuadrada: rawExports.raiz_cuadrada || rawExports._raiz_cuadrada,
       factorial: rawExports.factorial || rawExports._factorial
     };
 
@@ -142,7 +141,7 @@ function actualizarListaFunciones() {
 
     if (typeof fn === 'function') {
       // Prueba de verificación para funciones pendientes
-      if (['potencia', 'raiz_cuadrada', 'factorial'].includes(fnName)) {
+      if (['potencia', 'factorial'].includes(fnName)) {
         // En el proyecto base, estas funciones devuelven 0.0 por defecto
         const testVal = fn(2, 3);
         if (testVal === 0.0) {
@@ -317,26 +316,15 @@ function ejecutarOperacionCientifica(tipo) {
 
   let resultado;
 
-  if (tipo === 'sqrt') {
+  if (tipo === 'factorial') {
     /* ================================================================
-     * TODO: Actividad 3.2 - Conectar Raíz Cuadrada
-     * 1. Verifica si state.wasmExports.raiz_cuadrada existe.
-     * 2. Llama a state.wasmExports.raiz_cuadrada(valor).
-     * 3. Asigna a 'resultado', muestra la traza en agregarLog() y
-     *    guarda state.previousOperand = `√(${valor})`.
-     * ================================================================ */
-    alert('Actividad 3.2 pendiente: conectar raiz_cuadrada con WebAssembly.');
-    return;
-
-  } else if (tipo === 'factorial') {
-    /* ================================================================
-     * TODO: Actividad 3.3 - Conectar Factorial
+     * TODO: Actividad 3.2 - Conectar Factorial
      * 1. Verifica si state.wasmExports.factorial existe.
      * 2. Llama a state.wasmExports.factorial(valor).
      * 3. Asigna a 'resultado', muestra la traza en agregarLog() y
      *    guarda state.previousOperand = `${valor}!`.
      * ================================================================ */
-    alert('Actividad 3.3 pendiente: conectar factorial con WebAssembly.');
+    alert('Actividad 3.2 pendiente: conectar factorial con WebAssembly.');
     return;
   }
 
@@ -501,9 +489,6 @@ function configurarEventListeners() {
           break;
         case 'power':
           seleccionarOperacionBinaria('potencia');
-          break;
-        case 'sqrt':
-          ejecutarOperacionCientifica('sqrt');
           break;
         case 'factorial':
           ejecutarOperacionCientifica('factorial');

@@ -188,6 +188,10 @@ body {
   gap: 0.65rem;
 }
 
+.keypad-spacer {
+  visibility: hidden;
+}
+
 .btn {
   border: none;
   border-radius: var(--radius-sm);

@@ -130,7 +130,7 @@ Cuando estés ubicado en la carpeta del proyecto de la calculadora (`Taller_WebA
    ```
 3. **Mediante la instrucción directa de Emscripten:**
    ```powershell
-   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_raiz_cuadrada','_factorial']" -o solucion/calculator.wasm
+   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
    ```
 
 ### Explicación de los parámetros de compilación:

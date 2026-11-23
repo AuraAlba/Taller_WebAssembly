@@ -24,7 +24,7 @@ if (-not (Test-Path "solucion")) {
 
 Write-Host "Ejecutando emcc para generar solucion/calculator.wasm..." -ForegroundColor Green
 
-$exportedFunctions = "['_sumar','_restar','_multiplicar','_dividir','_potencia','_raiz_cuadrada','_factorial']"
+$exportedFunctions = "['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']"
 
 emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=$exportedFunctions" -o solucion/calculator.wasm
 

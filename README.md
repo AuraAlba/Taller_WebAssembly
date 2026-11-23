@@ -10,7 +10,7 @@ El trabajo práctico está diseñado para completarse individualmente en casa en
 
 Para facilitar el desarrollo del taller, todas las guías e instrucciones están organizadas dentro de esta misma carpeta:
 
-1. **[GUIA_TALLER.md](./GUIA_TALLER.md):** Contiene la ruta práctica de 45 minutos, los objetivos, las 5 actividades, los 16 casos de prueba, el benchmark, preguntas opcionales de ampliación y la rúbrica de evaluación.
+1. **[GUIA_TALLER.md](./GUIA_TALLER.md):** Contiene la ruta práctica de 45 minutos, las actividades, los 12 casos de prueba, el benchmark, las preguntas de cierre y la rúbrica.
 2. **[GUIA_INSTALACION_WINDOWS.md](./GUIA_INSTALACION_WINDOWS.md):** Manual paso a paso para descargar, preinstalar y activar **Emscripten SDK (`emsdk`)** en Windows 10/11 sin errores de terminal.
 
 ---
@@ -28,7 +28,7 @@ Para facilitar el desarrollo del taller, todas las guías e instrucciones están
 ├── solucion/
 │   └── calculator.wasm          # Salida generada por el estudiante; no sobrescribe wasm/
 ├── tests/
-│   └── casos.js                 # 16 casos CP-01 a CP-16; acepta ruta opcional al WASM
+│   └── casos.js                 # 12 casos CP-01 a CP-12; acepta ruta opcional al WASM
 ├── wasm/
 │   ├── calculator.wasm          # Módulo binario WebAssembly (funcional desde el inicio)
 │   └── calculator.wat           # Representación textual en formato WAT
@@ -76,6 +76,6 @@ Completa las actividades en `src/calculator.c` y `js/app.js`. El starter conserv
    - **En Windows (PowerShell):** `.\scripts\build.ps1`
    - **En Windows (CMD):** `scripts\build.bat`
    - **En Linux / macOS:** `./scripts/build.sh`
-3. Ejecuta `node tests/casos.js solucion/calculator.wasm` para validar los 16 casos CP-01 a CP-16. Al inicio, los casos científicos fallarán hasta que completes la implementación.
+3. Ejecuta `node tests/casos.js solucion/calculator.wasm` para validar los 12 casos CP-01 a CP-12. Al inicio, los casos científicos fallarán hasta que completes la implementación.
 
 Consulta la **[GUIA_TALLER.md](./GUIA_TALLER.md)** para comenzar con la **Actividad 1**.

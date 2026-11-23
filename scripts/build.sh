@@ -18,7 +18,7 @@ mkdir -p solucion
 echo "Compilando src/calculator.c a solucion/calculator.wasm..."
 
 emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
-    -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_raiz_cuadrada','_factorial']" \
+    -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" \
     -o solucion/calculator.wasm
 
 if [ $? -eq 0 ]; then
