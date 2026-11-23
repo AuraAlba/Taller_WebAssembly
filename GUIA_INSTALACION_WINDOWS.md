@@ -1,160 +1,67 @@
-# Guía de Instalación y Configuración de Emscripten en Windows
+# Guía de uso con Docker en Windows
 
-**Asignatura:** Desarrollo de Software / Tecnologías Web  
-**Entorno objetivo:** Windows 10 / Windows 11 (PowerShell y CMD)  
-**Herramienta principal:** Emscripten SDK (`emsdk`)  
+**Entorno:** Windows 10/11, PowerShell, Docker Desktop, Git y Visual Studio Code.
 
----
+Esta guía usa Docker para compilar C con Emscripten. No es necesario instalar Emscripten, Python ni Git dentro del contenedor. Git permanece en Windows y el proyecto se compila desde una carpeta compartida con Docker.
 
-## 1. Preparación completa en casa
+## 1. Requisitos previos
 
-Instala las herramientas y configura el entorno en casa antes de iniciar el bloque práctico de 45 minutos. La descarga de Emscripten no forma parte del tiempo del taller.
+- Docker Desktop instalado, iniciado y usando contenedores Linux.
+- Git para Windows instalado y acceso al repositorio al que subirás tu trabajo.
+- Visual Studio Code para editar el proyecto.
+- Un navegador web.
 
-```
-[EN CASA, ANTES DEL BLOQUE]                     [VERIFICACIÓN EN CASA]
-1. Instalar VS Code, Git y Python               1. Abrir el proyecto
-2. Clonar e instalar emsdk (~1.5 GB)      -->   2. Activar el entorno de Emscripten
-3. Activar la versión instalada                 3. Confirmar que emcc -v funciona
-```
-
-> **AVISO IMPORTANTE PARA ESTUDIANTES:**  
-> La descarga de Emscripten SDK contiene el compilador `Clang/LLVM`, herramientas binarias y utilidades que pesan aproximadamente **1.5 GB**. Instálala previamente en casa; el bloque práctico empieza después de comprobar que `emcc -v` funciona.
-
----
-
-## 2. Prerrequisitos Previos (Instalar en casa)
-
-Asegúrate de contar con los siguientes programas base antes de instalar Emscripten:
-
-1. **Git para Windows:**
-   - Descarga desde [git-scm.com](https://git-scm.com/).
-   - Durante la instalación, puedes dejar todas las opciones por defecto.
-   - Verifica en terminal: `git --version`.
-2. **Python 3 (versión 3.10 o superior):**
-   - Descarga desde [python.org](https://www.python.org/) o Microsoft Store.
-   - **Crucial:** Marca la casilla **"Add python.exe to PATH"** en el instalador.
-   - Verifica en terminal: `python --version`.
-3. **Visual Studio Code:**
-   - Descarga desde [code.visualstudio.com](https://code.visualstudio.com/).
-   - Instala la extensión recomendada **"Live Server"** (de *Ritwick Dey*) para servir la aplicación vía HTTP.
-
----
-
-## 3. Instalación de Emscripten SDK (`emsdk`) Paso a Paso
-
-Abre una terminal de **PowerShell** (no es necesario ejecutar como Administrador, basta con tu usuario estándar) y sigue estos pasos:
-
-### Paso 1: Clonar el repositorio oficial
-Se recomienda ubicarlo en la raíz de tu disco (ej. `C:\emsdk`) o en tu carpeta de usuario para evitar problemas con rutas que contengan espacios o tildes:
+La primera compilación descarga la imagen oficial `emscripten/emsdk` y puede tardar según la conexión. Antes del taller, abre Docker Desktop y confirma en PowerShell:
 
 ```powershell
-cd C:\
-git clone https://github.com/emscripten-core/emsdk.git
-cd C:\emsdk
+docker --version
+docker info
 ```
 
-*(Si no tienes permisos para escribir directamente en `C:\`, puedes hacerlo en tu carpeta de usuario ejecutando `cd $HOME; git clone https://github.com/emscripten-core/emsdk.git; cd emsdk`).*
-
-### Paso 2: Descargar e instalar los paquetes del compilador
-Ejecuta el script de instalación para obtener la última versión estable de Emscripten:
+Clona el repositorio del taller y abre su carpeta en VS Code. Para comprobar que la imagen trae el compilador, ejecuta desde PowerShell:
 
 ```powershell
-.\emsdk.bat install latest
+docker run --rm emscripten/emsdk emcc -v
 ```
-*Este proceso descargará el conjunto de herramientas LLVM/Clang preconfigurado para WebAssembly. Puede tardar entre 5 y 10 minutos dependiendo de tu velocidad de conexión.*
 
-### Paso 3: Activar la versión descargada
-Una vez concluida la instalación, asocia esta versión como la activa en tu sistema:
+## 2. Compilar el proyecto
+
+Abre PowerShell en la carpeta raíz del repositorio. Tras completar los TODO del taller, ejecuta:
 
 ```powershell
-.\emsdk.bat activate latest
+.\scripts\build.ps1
 ```
 
----
+El script monta la carpeta del proyecto dentro de un contenedor temporal, compila `src/calculator.c` y crea `solucion/calculator.wasm` en la carpeta de Windows. No modifica `wasm/calculator.wasm`.
 
-## 4. Activación del Entorno en la Sesión de Clase (En cada terminal)
-
-Emscripten no modifica el `PATH` global de Windows de forma permanente para no entrar en conflicto con otros compiladores (como GCC o Visual C++). Por ello, **cada vez que abras una nueva terminal en VS Code para compilar**, debes inicializar las variables de entorno de Emscripten.
-
-### Opción A: En PowerShell (Recomendada)
-1. Si es la primera vez que ejecutas scripts en esa sesión de PowerShell, permite la ejecución temporal de scripts locales:
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   ```
-2. Ejecuta el script de entorno apuntando a tu ruta de instalación:
-   ```powershell
-   C:\emsdk\emsdk_env.ps1
-   ```
-   *(O si estás dentro de la carpeta `C:\emsdk`, simplemente: `.\emsdk_env.ps1`)*
-
-### Opción B: En Símbolo del Sistema Clásico (CMD)
-Si utilizas el CMD tradicional de Windows:
-```cmd
-C:\emsdk\emsdk_env.bat
-```
-
----
-
-## 5. Verificación de la Instalación
-
-Para comprobar que el compilador está listo y accesible desde tu terminal, ejecuta:
+También puedes compilar directamente con este comando:
 
 ```powershell
-emcc -v
+docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
 ```
 
-Deberás ver una respuesta similar a la siguiente:
+Para revisar los casos sin instalar Node.js en Windows, ejecútalos con el Node incluido en el contenedor:
 
-```text
-emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.x
-clang version 18.x.x
-Target: wasm32-unknown-emscripten
-Thread model: posix
+```powershell
+docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk node tests/casos.js solucion/calculator.wasm
 ```
 
-Si ves esa información, **tu entorno de compilación WebAssembly está 100% operativo**.
+## 3. Servir la aplicación y subir el trabajo
 
----
+No necesitas instalar Python ni la extensión Live Server. Abre una segunda ventana de PowerShell en la carpeta del proyecto y ejecuta:
 
-## 6. ¿Cómo compilar el proyecto del taller?
+```powershell
+docker run --rm -p 8000:8000 -v "${PWD}:/work" -w /work emscripten/emsdk python3 -m http.server 8000 --bind 0.0.0.0
+```
 
-Cuando estés ubicado en la carpeta del proyecto de la calculadora (`Taller_WebAssembly`), asegúrate de haber ejecutado el Paso 4 en esa terminal y corre cualquiera de las siguientes alternativas:
+Deja esa terminal abierta y visita [http://localhost:8000](http://localhost:8000). La página debe abrirse mediante HTTP, no con `file://`.
 
-1. **Mediante el script automatizado para PowerShell:**
-   ```powershell
-   .\scripts\build.ps1
-   ```
-2. **Mediante el script automatizado para CMD:**
-   ```cmd
-   scripts\build.bat
-   ```
-3. **Mediante la instrucción directa de Emscripten:**
-   ```powershell
-   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
-   ```
+Usa Git desde PowerShell o la interfaz de VS Code para revisar los cambios, crear tu commit y subirlo al repositorio personal. La autenticación de GitHub se realiza desde Windows; no guardes credenciales dentro de la imagen Docker.
 
-### Explicación de los parámetros de compilación:
-- `-O3`: Nivel de optimización máximo. Genera código WebAssembly con eliminación de código muerto y optimización de bucles.
-- `--no-entry`: Informa al compilador que no existe una función `main()`, ya que estamos construyendo una librería de funciones exportables.
-- `-s STANDALONE_WASM`: Genera exclusivamente el archivo binario `.wasm` independiente, sin generar archivos `.js` o `.html` pesados como intermediarios (*glue code*).
-- `-s "EXPORTED_FUNCTIONS=..."`: Lista explícita de los símbolos de C que deben permanecer visibles y accesibles para JavaScript.
+## 4. Solución de problemas
 
----
-
-## 7. Preguntas Frecuentes y Diagnóstico de Errores en Windows
-
-### Error 1: "No se puede cargar el archivo emsdk_env.ps1 porque la ejecución de scripts está deshabilitada..."
-- **Causa:** Política de seguridad restrictiva predeterminada en PowerShell de Windows.
-- **Solución:** Ejecuta en esa misma ventana de PowerShell:
-  ```powershell
-  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-  ```
-  Luego vuelve a ejecutar `.\emsdk_env.ps1`.
-
-### Error 2: "El término 'emcc' no se reconoce como un cmdlet, función..."
-- **Causa:** Abriste una nueva ventana de terminal en VS Code y no ejecutaste `emsdk_env.ps1`.
-- **Solución:** Recuerda que las variables de entorno de Emscripten son volátiles por sesión de terminal. Ejecuta `C:\emsdk\emsdk_env.ps1` en la pestaña de terminal activa antes de compilar.
-
-### Error 3: Al abrir `index.html` en el navegador, aparece "Error al cargar WASM"
-- **Causa:** Abriste el archivo haciendo doble clic (`file:///C:/...`). Los navegadores bloquean peticiones locales `fetch()` por política de seguridad CORS.
-- **Solución:** Abre el proyecto con la extensión **Live Server** de VS Code (clic derecho sobre `index.html` > *Open with Live Server*) o ejecuta `python -m http.server 8000` en la terminal.
+- **Docker no responde:** abre Docker Desktop, espera que indique que está iniciado y vuelve a ejecutar `docker info`.
+- **No se encuentra el proyecto:** abre PowerShell en la carpeta raíz antes de ejecutar `scripts/build.ps1`.
+- **No se puede descargar la imagen:** revisa la conexión a Internet y vuelve a ejecutar el comando; la imagen se descarga la primera vez.
+- **La página no carga WASM:** comprueba que el contenedor del servidor siga activo y que `solucion/calculator.wasm` se haya generado.
+- **Git no permite subir cambios:** verifica que GitHub esté autenticado en Windows y que tengas permiso de escritura en el repositorio.

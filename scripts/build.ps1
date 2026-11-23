@@ -6,14 +6,9 @@ Write-Host "===================================================" -ForegroundColo
 Write-Host "  Compilando calculator.c a WebAssembly (Emscripten)" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 
-# Verificar que emcc esté en el PATH
-$emccCmd = Get-Command emcc -ErrorAction SilentlyContinue
-
-if (-not $emccCmd) {
-    Write-Host "[ERROR] El comando 'emcc' no fue encontrado en tu entorno." -ForegroundColor Red
-    Write-Host "Debes inicializar el entorno de Emscripten en esta terminal ejecutando:" -ForegroundColor Yellow
-    Write-Host "  path\hacia\emsdk\emsdk_env.ps1" -ForegroundColor Yellow
-    Write-Host "Revisa la guia GUIA_INSTALACION_WINDOWS.md para instrucciones paso a paso." -ForegroundColor Gray
+# Verificar que Docker esté disponible
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    Write-Host "[ERROR] No se encontro Docker en el PATH. Inicia Docker Desktop." -ForegroundColor Red
     Exit 1
 }
 
@@ -22,11 +17,10 @@ if (-not (Test-Path "solucion")) {
     New-Item -ItemType Directory -Path "solucion" | Out-Null
 }
 
-Write-Host "Ejecutando emcc para generar solucion/calculator.wasm..." -ForegroundColor Green
+Write-Host "Ejecutando Emscripten dentro del contenedor Docker..." -ForegroundColor Green
 
-$exportedFunctions = "['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']"
-
-emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=$exportedFunctions" -o solucion/calculator.wasm
+$projectPath = (Get-Location).Path
+docker run --rm -v "${projectPath}:/work" -w /work emscripten/emsdk emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "[EXITO] Modulo WebAssembly generado correctamente en solucion/calculator.wasm" -ForegroundColor Green

@@ -6,8 +6,9 @@
  * Descripción: Módulo en lenguaje C que contiene las funciones matemáticas
  *              exportadas para su ejecución en el navegador mediante WebAssembly.
  * 
- * Compilación a WASM con Emscripten:
- *   emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
+ * Compilación a WASM con Docker y Emscripten:
+ *   docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk emcc \
+ *        src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
  *        -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" \
  *        -o solucion/calculator.wasm
  * ====================================================================

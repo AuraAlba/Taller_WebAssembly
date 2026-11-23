@@ -60,40 +60,23 @@ En este taller construirás una **Calculadora Científica Híbrida**:
 
 ## 3. Preparación en casa
 
-La instalación, descarga del SDK y clonación del proyecto se hacen antes de iniciar el cronómetro. Pueden tardar más de 45 minutos según la conexión y el equipo, por eso no forman parte del bloque práctico. Los 45 minutos empiezan cuando el proyecto está abierto y `emcc -v` funciona.
+La instalación de Docker Desktop, la clonación del proyecto y la descarga de la imagen se hacen antes de iniciar el cronómetro. Pueden tardar según la conexión y el equipo, por eso no forman parte de los 45 minutos. Emscripten se ejecuta dentro de Docker; no se instala en Windows.
 
 ### Antes de iniciar el cronómetro
 Prepara en casa:
-1. **Visual Studio Code** con la extensión **Live Server** (creada por *Ritwick Dey*).
-2. **Git para Windows / macOS / Linux**.
-3. **Python 3** para iniciar el servidor HTTP alternativo.
-4. **Navegador Web Moderno** (Google Chrome, Mozilla Firefox o Microsoft Edge).
-5. **Emscripten SDK (`emsdk`) instalado y activado:** sigue los pasos de [GUIA_INSTALACION_WINDOWS.md](./GUIA_INSTALACION_WINDOWS.md). La descarga ocupa aproximadamente 1.5 GB.
-6. El repositorio del taller clonado y abierto en VS Code.
+1. **Docker Desktop** instalado, iniciado y configurado para contenedores Linux.
+2. **Git para Windows** instalado y acceso al repositorio donde subirás tu trabajo.
+3. **Visual Studio Code** para editar el proyecto.
+4. **Navegador web** (Google Chrome, Mozilla Firefox o Microsoft Edge).
+5. El repositorio del taller clonado y abierto en VS Code.
 
 ### Verificación final en casa
-En la terminal que usarás para el taller, activa Emscripten.
-
-- Windows, PowerShell:
-  ```powershell
-  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-  C:\emsdk\emsdk_env.ps1
-  ```
-- Windows, CMD:
-  ```cmd
-  C:\emsdk\emsdk_env.bat
-  ```
-- Linux/macOS:
-  ```bash
-  source ~/emsdk/emsdk_env.sh
-  ```
-
-Confirma que el compilador responda:
+En PowerShell, abre la carpeta del proyecto y confirma que Docker esté activo:
 ```powershell
-emcc -v
+docker info
+docker run --rm emscripten/emsdk emcc -v
 ```
-Si el comando falla, resuelve la instalación antes de empezar los 45 minutos.
-Deja el navegador, el proyecto y tu repositorio individual abiertos. Prepara `INFORME.md` con espacios para: CP aprobados, explicación de CP-06/CP-08/CP-12, mediciones de suma y factorial, respuestas a las tres preguntas de cierre y una captura. Confirma que Live Server y la autenticación de Git estén listos; iniciarás el servidor en la Actividad 1 y publicarás el trabajo al final.
+La primera ejecución descarga la imagen Docker. Si falla, resuelve el problema de Docker o de conexión antes de iniciar los 45 minutos. Deja el navegador, el proyecto y tu repositorio individual abiertos. Prepara `INFORME.md` con espacios para: CP aprobados, explicación de CP-06/CP-08/CP-12, mediciones de suma y factorial, respuestas a las tres preguntas de cierre y una captura. Confirma que GitHub esté autenticado en Windows; iniciarás el servidor HTTP con Docker en la Actividad 1 y publicarás el trabajo al final.
 
 ---
 
@@ -120,7 +103,7 @@ Todos los elementos del taller se encuentran en esta carpeta:
 │   ├── build.bat                # Script de compilación Windows CMD
 │   ├── build.ps1                # Script de compilación Windows PowerShell
 │   └── build.sh                 # Script de compilación Linux / macOS
-├── GUIA_INSTALACION_WINDOWS.md  # Manual paso a paso de Emscripten en Windows
+├── GUIA_INSTALACION_WINDOWS.md  # Guía para usar Docker y compilar en Windows
 ├── GUIA_TALLER.md               # Este documento con las actividades e instrucciones
 └── README.md                    # Instrucciones de inicio rápido del repositorio
 ```
@@ -131,7 +114,7 @@ Todos los elementos del taller se encuentran en esta carpeta:
 
 ### Actividad 1. Reconocimiento del módulo WebAssembly (3 minutos)
 
-1. (1 min) Abre la aplicación desde Live Server o ejecuta `python -m http.server 8000` y visita `http://localhost:8000`. No uses `file://`.
+1. (1 min) Abre otra terminal de PowerShell en la carpeta del proyecto y ejecuta `docker run --rm -p 8000:8000 -v "${PWD}:/work" -w /work emscripten/emsdk python3 -m http.server 8000 --bind 0.0.0.0`. Visita `http://localhost:8000`; no uses `file://`.
 2. (1 min) Comprueba que el módulo esté activo y calcula `8 + 7`.
 3. (1 min) En DevTools, encuentra `f64.add` en la función de suma del módulo WASM.
 
@@ -164,7 +147,7 @@ Distribuye los 15 minutos así: 4 para potencia y 11 para factorial, que requier
 Distribuye los 10 minutos así: 2 para compilar, 6 para completar los dos TODO de JavaScript y 2 para recargar y comprobar las operaciones.
 
 1. **Compilar el archivo en C a WebAssembly:**  
-   Con tu terminal de VS Code y el entorno de Emscripten activo, ejecuta:
+   En PowerShell, desde la raíz del proyecto, ejecuta el script. Docker compilará la carpeta compartida con el contenedor de Emscripten:
    - En Windows (PowerShell):
      ```powershell
      .\scripts\build.ps1
@@ -173,9 +156,9 @@ Distribuye los 10 minutos así: 2 para compilar, 6 para completar los dos TODO d
      ```cmd
      scripts\build.bat
      ```
-   - O directamente con el comando `emcc`:
+   - O directamente dentro del contenedor Docker:
      ```powershell
-     emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
+     docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" -o solucion/calculator.wasm
      ```
    El script compila tu trabajo en `src/calculator.c` a `solucion/calculator.wasm`; conserva `wasm/calculator.wasm` como módulo base del taller.
 
@@ -214,8 +197,8 @@ No ingreses los 12 casos uno por uno en la interfaz. Ejecuta la suite automátic
 Ejecuta los mismos 12 casos directamente contra un módulo compilado. El argumento es opcional y, si se omite, se usa el WASM base:
 
 ```bash
-node tests/casos.js
-node tests/casos.js solucion/calculator.wasm
+docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk node tests/casos.js
+docker run --rm -v "${PWD}:/work" -w /work emscripten/emsdk node tests/casos.js solucion/calculator.wasm
 ```
 
 ---

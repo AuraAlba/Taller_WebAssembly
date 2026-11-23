@@ -7,9 +7,8 @@ echo "==================================================="
 echo "  Compilando calculator.c a WebAssembly (Emscripten)"
 echo "==================================================="
 
-if ! command -v emcc &> /dev/null; then
-    echo "[ERROR] El comando 'emcc' no está en tu PATH."
-    echo "Ejecuta: source /ruta/hacia/emsdk/emsdk_env.sh"
+if ! command -v docker &> /dev/null; then
+    echo "[ERROR] Docker no está en tu PATH. Inicia Docker Desktop o instala Docker."
     exit 1
 fi
 
@@ -17,7 +16,7 @@ mkdir -p solucion
 
 echo "Compilando src/calculator.c a solucion/calculator.wasm..."
 
-emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
+docker run --rm -v "$PWD:/work" -w /work emscripten/emsdk emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM \
     -s "EXPORTED_FUNCTIONS=['_sumar','_restar','_multiplicar','_dividir','_potencia','_factorial']" \
     -o solucion/calculator.wasm
 
