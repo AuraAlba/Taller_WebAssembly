@@ -6,20 +6,19 @@
 
 ---
 
-## 1. Planificación: ¿Qué instalar ANTES de la clase y qué hacer EN clase?
+## 1. Preparación completa en casa
 
-Para evitar saturar la red del aula y aprovechar el taller de 45 minutos, instala Emscripten antes de la sesión. El proceso se divide en dos fases:
+Instala las herramientas y configura el entorno en casa antes de iniciar el bloque práctico de 45 minutos. La descarga de Emscripten no forma parte del tiempo del taller.
 
 ```
-[ANTES DE CLASE EN CASA]                        [DURANTE EL TALLER]
-1. Instalar VS Code, Git y Python               1. Abrir terminal en el proyecto
-2. Clonar emsdk (repositorio oficial)     -->   2. Habilitar ExecutionPolicy
-3. Ejecutar 'install latest' (~1.5 GB)          3. Ejecutar 'emsdk_env.ps1'
-4. Ejecutar 'activate latest'                   4. Compilar con .\scripts\build.ps1
+[EN CASA, ANTES DEL BLOQUE]                     [VERIFICACIÓN EN CASA]
+1. Instalar VS Code, Git y Python               1. Abrir el proyecto
+2. Clonar e instalar emsdk (~1.5 GB)      -->   2. Activar el entorno de Emscripten
+3. Activar la versión instalada                 3. Confirmar que emcc -v funciona
 ```
 
 > **AVISO IMPORTANTE PARA ESTUDIANTES:**  
-> La descarga de Emscripten SDK contiene el compilador `Clang/LLVM`, herramientas binarias y utilidades que pesan aproximadamente **1.5 GB**. **No realices esta descarga con los datos móviles ni al inicio de la clase presencial.** Déjala instalada previamente en tu computadora portátil o de escritorio.
+> La descarga de Emscripten SDK contiene el compilador `Clang/LLVM`, herramientas binarias y utilidades que pesan aproximadamente **1.5 GB**. Instálala previamente en casa; el bloque práctico empieza después de comprobar que `emcc -v` funciona.
 
 ---
 

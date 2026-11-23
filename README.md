@@ -2,13 +2,15 @@
 
 Bienvenido al repositorio del **Taller Práctico de WebAssembly**. Este proyecto implementa una calculadora científica híbrida donde la interfaz visual y los eventos de usuario son gestionados por **JavaScript**, mientras que las operaciones matemáticas son computadas a bajo nivel por un módulo en **WebAssembly (WASM)** compilado desde **C**.
 
+El trabajo práctico está diseñado para completarse individualmente en casa en 45 minutos. La instalación de Emscripten y la preparación del proyecto se realizan antes de iniciar el cronómetro.
+
 ---
 
 ## Documentación del Taller
 
 Para facilitar el desarrollo del taller, todas las guías e instrucciones están organizadas dentro de esta misma carpeta:
 
-1. **[GUIA_TALLER.md](./GUIA_TALLER.md):** Contiene el enunciado completo, los objetivos, la explicación de las 5 actividades paso a paso, la matriz de 16 casos de prueba de borde, el análisis de rendimiento con benchmark, las 7 preguntas de análisis y la rúbrica de evaluación.
+1. **[GUIA_TALLER.md](./GUIA_TALLER.md):** Contiene la ruta práctica de 45 minutos, los objetivos, las 5 actividades, los 16 casos de prueba, el benchmark, preguntas opcionales de ampliación y la rúbrica de evaluación.
 2. **[GUIA_INSTALACION_WINDOWS.md](./GUIA_INSTALACION_WINDOWS.md):** Manual paso a paso para descargar, preinstalar y activar **Emscripten SDK (`emsdk`)** en Windows 10/11 sin errores de terminal.
 
 ---

@@ -2,7 +2,8 @@
 
 **Asignatura:** Desarrollo de Software / Tecnologías Web  
 **Nivel:** Intermedio - Básico  
-**Duración Estimada:** 45 minutos (5 + 12 + 10 + 10 + 8)
+**Duración del trabajo práctico:** 45 minutos (3 + 17 + 12 + 8 + 5)
+**Modalidad:** Trabajo individual en casa.
 **Tecnologías:** C, WebAssembly (WASM), Formato WAT, JavaScript (ES6+), HTML5, CSS3, Emscripten  
 **Ubicación de archivos:** Todos los archivos del proyecto, la guía del taller y la guía de instalación se encuentran centralizados en esta misma carpeta.
 
@@ -21,7 +22,7 @@ Al finalizar este taller práctico, serás capaz de:
 
 ## 2. Contexto del Problema y Justificación Tecnológica
 
-En el guion de clase aprendimos que WebAssembly no viene a reemplazar a JavaScript, sino a colaborar con él:
+En la introducción al tema vimos que WebAssembly no viene a reemplazar a JavaScript, sino a colaborar con él:
 > *"Es como un restaurante: JavaScript es el mesero que atiende al cliente en las mesas y WebAssembly es la cocina que hace el trabajo pesado."*
 
 En aplicaciones web exigentes (como Figma, Google Earth, edición de video o videojuegos en el navegador), JavaScript puede experimentar variaciones de rendimiento debido a su naturaleza dinámica y a las pausas aleatorias de su recolector de basura (*Garbage Collector*).
@@ -58,40 +59,42 @@ En este taller construirás una **Calculadora Científica Híbrida**:
 
 ---
 
-## 3. Preparación del Entorno: ¿Qué hacer ANTES y DURANTE la clase?
+## 3. Preparación en casa
 
-Para aprovechar los 45 minutos de trabajo práctico, instala y activa Emscripten antes de la sesión. La preparación se divide en dos fases:
+La instalación, descarga del SDK y clonación del proyecto se hacen antes de iniciar el cronómetro. Pueden tardar más de 45 minutos según la conexión y el equipo, por eso no forman parte del bloque práctico. Los 45 minutos empiezan cuando el proyecto está abierto y `emcc -v` funciona.
 
-### Fase A: Preparación en Casa (ANTES de la sesión)
-Debes traer instalado en tu equipo:
+### Antes de iniciar el cronómetro
+Prepara en casa:
 1. **Visual Studio Code** con la extensión **Live Server** (creada por *Ritwick Dey*).
 2. **Git para Windows / macOS / Linux**.
 3. **Python 3** (opcional, como servidor HTTP alternativo).
 4. **Navegador Web Moderno** (Google Chrome, Mozilla Firefox o Microsoft Edge).
-5. **Descarga y preinstalación de Emscripten SDK (`emsdk`):**
-   - Sigue los pasos 1, 2 y 3 del archivo [GUIA_INSTALACION_WINDOWS.md](./GUIA_INSTALACION_WINDOWS.md).
-   - *Nota:* La descarga e instalación de herramientas de Emscripten pesa ~1.5 GB. **Debe realizarse antes de clase** para no congestionar la red del laboratorio.
+5. **Emscripten SDK (`emsdk`) instalado y activado:** sigue los pasos de [GUIA_INSTALACION_WINDOWS.md](./GUIA_INSTALACION_WINDOWS.md). La descarga ocupa aproximadamente 1.5 GB.
+6. El repositorio del taller clonado y abierto en VS Code.
 
-### Fase B: Configuración al iniciar la clase (DURANTE la sesión)
-1. Abrir la carpeta del proyecto en VS Code.
-2. Abrir una terminal integrada en VS Code y activar Emscripten para la sesión:
-   - En Windows (PowerShell):
-     ```powershell
-     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-     C:\emsdk\emsdk_env.ps1
-     ```
-   - En Windows (CMD):
-     ```cmd
-     C:\emsdk\emsdk_env.bat
-     ```
-   - En Linux/macOS:
-     ```bash
-     source ~/emsdk/emsdk_env.sh
-     ```
-3. Verificar la disponibilidad del compilador:
-   ```powershell
-   emcc -v
-   ```
+### Verificación final en casa
+En la terminal que usarás para el taller, activa Emscripten.
+
+- Windows, PowerShell:
+  ```powershell
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+  C:\emsdk\emsdk_env.ps1
+  ```
+- Windows, CMD:
+  ```cmd
+  C:\emsdk\emsdk_env.bat
+  ```
+- Linux/macOS:
+  ```bash
+  source ~/emsdk/emsdk_env.sh
+  ```
+
+Confirma que el compilador responda:
+```powershell
+emcc -v
+```
+Si el comando falla, resuelve la instalación antes de empezar los 45 minutos.
+Deja el navegador, el proyecto abierto y un `INFORME.md` con estos campos: CP aprobados, explicación de CP-10/CP-12/CP-16, mediciones de suma y factorial, navegador, conclusión y captura. Confirma que Live Server esté disponible; lo iniciarás durante la Actividad 1. Durante el bloque solo completarás esos datos.
 
 ---
 
@@ -127,33 +130,21 @@ Todos los elementos del taller se encuentran en esta carpeta:
 
 ## 5. Actividades del Taller Paso a Paso
 
-### Actividad 1. Reconocimiento de la Arquitectura y Observación de WAT en DevTools (5 minutos)
+### Actividad 1. Reconocimiento de la Arquitectura y Observación de WAT en DevTools (3 minutos)
 
-1. **Iniciar el servidor local:**  
-   Haz clic derecho en `index.html` > **Open with Live Server** (o ejecuta en terminal `python -m http.server 8000`).  
-   *Recuerda:* Nunca abras el archivo directamente con doble clic (`file://`), ya que las políticas de seguridad del navegador bloquearán la carga del binario `.wasm`.
-2. **Comprobar el funcionamiento inicial:**  
-   Prueba operaciones básicas como `8 + 7`, `15 - 9`, `6 * 4`, `20 / 4`. Verifica que el indicador muestre **"Módulo WASM Activo y Conectado"** y que el panel de registro muestre las llamadas hacia WebAssembly.
-3. **Observación del formato WAT en DevTools (Instrucciones detalladas):**
-   - **En Google Chrome / Microsoft Edge:**
-     1. Presiona **F12** y abre la pestaña **Sources** (Fuentes).
-     2. En el panel izquierdo de navegación (árbol de archivos), busca el origen `localhost:PORT` y expande la carpeta `wasm/`. También puede aparecer una sección especial llamada `wasm://`.
-     3. Selecciona el archivo `calculator.wasm`.
-     4. Observa cómo Chrome desensambla el binario `.wasm` a texto en formato **WAT** en la ventana central.
-     5. Ubica la función `$sumar`. Coloca un **punto de interrupción (breakpoint)** haciendo clic en el número de línea que contiene la instrucción `f64.add`.
-     6. Vuelve a la calculadora y presiona `5 + 3 =`. La ejecución se pausará en el navegador justo en la instrucción de WebAssembly, permitiéndote inspeccionar los valores en la pila. Quita el breakpoint para continuar.
-   - **En Mozilla Firefox:**
-     1. Presiona **F12** y abre la pestaña **Debugger** (Depurador).
-     2. En el panel izquierdo de fuentes, localiza `wasm/calculator.wasm`.
-     3. Firefox mostrará la vista desensamblada con la sintaxis de S-expressions coloreada.
-4. **Comparación con el archivo local:**  
-   Abre el archivo [wasm/calculator.wat](./wasm/calculator.wat) en tu editor. Compara su contenido con lo observado en el navegador y analiza las instrucciones de la máquina de pila (`local.get`, `local.get`, `f64.add`).
+1. (1 min) Abre la aplicación desde Live Server o ejecuta `python -m http.server 8000` y visita `http://localhost:8000`. No uses `file://`.
+2. (1 min) Comprueba que el módulo esté activo y calcula `8 + 7`.
+3. (1 min) En DevTools, encuentra `f64.add` en la función de suma del módulo WASM.
+
+La pausa con breakpoint y la comparación detallada con el archivo WAT quedan como profundización opcional, fuera de los 45 minutos.
 
 ---
 
-### Actividad 2. Implementación de Funciones Científicas en C (12 minutos)
+### Actividad 2. Implementación de Funciones Científicas en C (17 minutos)
 
 Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques marcados con `TODO` y completa las tres operaciones científicas:
+
+Distribuye los 17 minutos así: 4 para potencia, 3 para raíz cuadrada y 10 para factorial, que requiere más validaciones.
 
 1. **Actividad 2.1: Potencia (`potencia`)**
    - Firma: `double potencia(double base, double exponente)`
@@ -175,7 +166,9 @@ Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques mar
 
 ---
 
-### Actividad 3. Compilación e Integración con JavaScript (10 minutos)
+### Actividad 3. Compilación e Integración con JavaScript (12 minutos)
+
+Distribuye los 12 minutos así: 2 para compilar, 7 para completar los tres TODO de JavaScript y 3 para recargar y comprobar las operaciones.
 
 1. **Compilar el archivo en C a WebAssembly:**  
    Con tu terminal de VS Code y el entorno de Emscripten activo, ejecuta:
@@ -207,9 +200,9 @@ Abre el archivo [src/calculator.c](./src/calculator.c). Localiza los bloques mar
 
 ---
 
-### Actividad 4. Validación Rigurosa y Pruebas de Borde (10 minutos)
+### Actividad 4. Validación Rigurosa y Pruebas de Borde (8 minutos)
 
-Ejecuta cada uno de los siguientes 16 casos de prueba en tu calculadora. Registra en tu informe los resultados obtenidos y la justificación técnica de lo ocurrido:
+No ingreses los 16 casos uno por uno en la interfaz. Ejecuta la suite automática contra el módulo compilado y revisa el resultado de cada CP. Usa la tabla como referencia y explica en tu informe solo CP-10, CP-12 y CP-16. Distribuye los 8 minutos así: 2 para ejecutar la suite, 4 para revisar los resultados y 2 para anotar el resumen y las tres explicaciones:
 
 | ID | Operación | Entrada en Calculadora | Resultado Esperado | Resultado Obtenido | Justificación Técnica (IEEE 754 y Tipos) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -239,9 +232,9 @@ node tests/casos.js solucion/calculator.wasm
 
 ---
 
-### Actividad 5. Análisis de Rendimiento y Sobrecarga de Frontera (Benchmark) (8 minutos)
+### Actividad 5. Análisis de Rendimiento y Sobrecarga de Frontera (Benchmark) (5 minutos)
 
-En el panel inferior encontrarás el módulo de **Benchmark**. Un microbenchmark mal diseñado produce conclusiones falsas, por eso este aplica estas reglas de medición:
+En el panel inferior encontrarás el módulo de **Benchmark**. Cada pulsación ya realiza el calentamiento y las cinco corridas internas, por lo que no hace falta repetirla varias veces:
 1. **Fase de calentamiento (*warm-up*):** Ejecuta 200,000 operaciones no cronometradas para que el compilador JIT (TurboFan en Chrome, IonMonkey en Firefox) compile a código máquina y la CPU estabilice su frecuencia.
 2. **5 corridas de medición:** Cada una ejecuta 2,000,000 de operaciones. Con pocas iteraciones el tiempo total sería de 1 a 3 ms y quedaría dentro del ruido y de la resolución reducida de `performance.now()`.
 3. **Argumentos variables:** La suma usa `(i, i+1)` y el factorial usa `n` entre 10 y 20, para que el motor no pueda precalcular el resultado ni sacarlo fuera del bucle.
@@ -250,23 +243,15 @@ En el panel inferior encontrarás el módulo de **Benchmark**. Un microbenchmark
 
 > El benchmark se cancela si JS y WASM no devuelven el mismo resultado (por ejemplo, si `factorial` sigue siendo el stub). Completa y recompila la Actividad 2 primero.
 
-#### Procedimiento:
-1. Selecciona **"Suma básica (a + b)"** y presiona **"Ejecutar Benchmark"**. Repite la medición **3 veces** y anota el promedio de JavaScript y de WebAssembly en cada repetición.
-2. Selecciona **"Factorial iterativo (n entre 10 y 20)"** y repite el procedimiento (3 repeticiones).
-3. Anota el navegador y la versión que usaste. Compara con un compañero que use otro navegador.
+#### Procedimiento dentro de los 5 minutos:
+1. (2 min) Ejecuta el benchmark de **Suma básica** una vez. Anota los promedios de JavaScript y WebAssembly.
+2. (2 min) Ejecuta el benchmark de **Factorial iterativo** una vez y anota los mismos datos.
+3. (1 min) Registra el navegador, escribe una conclusión breve y toma una captura del panel para `INFORME.md`.
 
-> **No hay un resultado "correcto" esperado.** El rendimiento depende del navegador, de la versión del motor y del equipo. Los motores modernos reducen mucho el costo de llamar a WebAssembly desde JavaScript, y el JIT de JavaScript optimiza bien bucles numéricos simples. Reporta lo que mediste, incluyendo la variación entre repeticiones, y explícalo con los conceptos de abajo.
+> **No hay un resultado "correcto" esperado.** El rendimiento depende del navegador, de la versión del motor y del equipo. Reporta las mediciones observadas; no supongas de antemano que WebAssembly será más rápido.
 
-#### Análisis Conceptual Obligatorio: La Sobrecarga de Frontera (*Call Boundary Overhead*)
-> **Importante para la comprensión técnica:**  
-> La comunicación entre JavaScript y WebAssembly ocurre en el **mismo hilo de ejecución del sistema operativo y en el mismo proceso de usuario**. Por tanto, **NO es un cambio de contexto del sistema operativo** (no se conmuta entre hilos del kernel ni se guardan registros de CPU a nivel de sistema).
-> 
-> Lo que ocurre es una **Sobrecarga de Llamada de Interfaz (Foreign Function Interface / FFI Overhead)**:
-> 1. El motor de JavaScript debe convertir y validar el tipo dinámico de JavaScript a un valor primitivo `f64` sin etiquetas.
-> 2. Se debe ejecutar un código intermediario (*trampoline* o puente de llamada) que traslada los argumentos a la máquina de pila de WebAssembly.
-> 3. Se impide la optimización en línea (*inlining*) entre dos representaciones de código diferentes.
-> 
-> **Conclusión (para contrastar con tus mediciones):** Cada llamada JS→WASM paga un costo fijo de conversión y llamada. Ese costo pesa más cuanto menos trabajo hace la función: en una suma simple el cruce puede costar tanto o más que la suma. En una función que hace más trabajo interno (el factorial, con 10 a 20 multiplicaciones por llamada) ese costo fijo se reparte, y la diferencia entre JS y WASM depende cada vez más de la calidad del código generado y no de la frontera. Como los motores optimizan ambos lados, **el resultado puede variar entre navegadores y versiones**: tu informe debe basarse en tus datos, no en una conclusión asumida.
+#### Idea para la conclusión
+La llamada entre JavaScript y WebAssembly tiene un costo de frontera y conversión de tipos; no es un cambio de contexto del sistema operativo. Compara tus mediciones y di si ese costo parece relevante en una suma simple frente a una operación con más cálculo, como factorial. La explicación detallada de FFI queda como ampliación opcional fuera de los 45 minutos.
 
 ---
 
@@ -277,9 +262,9 @@ En el panel inferior encontrarás el módulo de **Benchmark**. Un microbenchmark
 
 ---
 
-## 7. Preguntas de Análisis Reflexivo
+## 7. Preguntas de Ampliación (fuera de los 45 minutos)
 
-Desarrolla tus respuestas de manera argumentada y técnica en el informe final:
+Estas preguntas son opcionales y se responden después del bloque práctico si el docente solicita una ampliación:
 
 1. **Separación de Responsabilidades:** ¿Por qué la interfaz y la gestión de eventos se programaron en JavaScript y el cálculo en WebAssembly? ¿Por qué WebAssembly no accede directamente a los elementos del DOM?
 2. **Mapeo de Tipos de Datos:** ¿A qué equivale el tipo `double` de C en las instrucciones del binario `.wasm` y en el motor de JavaScript? ¿Por qué esta correspondencia permite pasar valores sin pérdida de precisión ni serialización compleja?
@@ -297,24 +282,13 @@ Desarrolla tus respuestas de manera argumentada y técnica en el informe final:
 | :--- | :--- | :---: |
 | **1. Código en C (Actividad 2)** | Implementación correcta de `potencia`, `raiz_cuadrada` y `factorial`, incluyendo la validación estricta de decimales (`floor(n) != n -> NAN`). | **25 pts** |
 | **2. Integración en JS (Actividad 3)** | Conexión funcional en `app.js`, actualización dinámica de la pantalla y trazas en la consola de registro. | **20 pts** |
-| **3. Matriz de Pruebas de Borde (Actividad 4)** | Los 16 casos de prueba documentados con resultados reales y explicaciones técnicas de IEEE 754. | **15 pts** |
-| **4. Benchmark Científico (Actividad 5)** | Registro de los promedios de 5 corridas tras calentamiento y análisis riguroso de la sobrecarga de frontera. | **15 pts** |
-| **5. Preguntas de Análisis** | Respuestas con fundamentación técnica de ingeniería de software y arquitectura web (sin definiciones copiadas de internet). | **20 pts** |
-| **6. Entrega en GitHub y Formato** | Repositorio organizado, historial de commits descriptivo y capturas de pantalla de la aplicación en funcionamiento. | **5 pts** |
+| **3. Validación (Actividad 4)** | Suite CP-01 a CP-16 ejecutada y explicación de CP-10, CP-12 y CP-16. | **20 pts** |
+| **4. Benchmark (Actividad 5)** | Promedios y rangos de una ejecución por operación, con una conclusión breve basada en los datos. | **20 pts** |
+| **5. Registro de resultados** | Informe breve con pruebas, benchmark, navegador y una captura de la aplicación. | **10 pts** |
+| **6. Proyecto organizado** | Código fuente y archivo de resultados guardados en la carpeta del proyecto. | **5 pts** |
 
 ---
 
-## 9. Instrucciones de Entrega
+## 9. Entrega del bloque práctico de 45 minutos
 
-1. Crea un repositorio público en tu cuenta de **GitHub** con el nombre `taller-webassembly-calculadora-[tunombre]`.
-2. Sube la totalidad de los archivos del proyecto desarrollado.
-3. Asegúrate de incluir en la raíz del repositorio tu informe final en un archivo nuevo llamado `INFORME.md` (no sobrescribas el `README.md` del proyecto), el cual debe contener:
-   - Datos del estudiante (Nombre, Código, Asignatura, Fecha).
-   - Tabla completa de casos de prueba de la **Actividad 4**.
-   - Resultados de tiempo del Benchmark de la **Actividad 5** (tabla con las 3 repeticiones por operación, navegador usado y promedios).
-   - Respuestas desarrolladas a las **7 Preguntas de Análisis**.
-   - Mínimo **3 capturas de pantalla**:
-     1. La calculadora ejecutando una operación científica (ej. $5! = 120$ o rechazo de $5.5!$).
-     2. Las DevTools mostrando el desensamblado a formato WAT en la pestaña Sources/Debugger.
-     3. Los resultados del benchmark en el panel lateral.
-4. Envía el enlace de tu repositorio de GitHub antes de la fecha límite fijada por el docente.
+Al completar la Actividad 5, el `INFORME.md` debe estar listo: total de CP aprobados, explicación de CP-10, CP-12 y CP-16, promedios de suma y factorial, navegador, una conclusión breve y una captura. La creación y publicación del repositorio individual se hacen en casa antes o después del bloque cronometrado; no forman parte de los 45 minutos. No sobrescribas el `README.md`.
