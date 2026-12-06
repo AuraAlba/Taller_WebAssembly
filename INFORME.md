@@ -1,7 +1,7 @@
 # Informe – Taller Calculadora Científica con WebAssembly
 
 **Modalidad:** individual
-**Navegador:** Chromium 158.0.8127.88 (motor V8)
+**Navegador:** Google Chrome 148.0.7778.96 (64-bit), motor V8 14.8.178.14, Linux
 **Módulo usado:** `solucion/calculator.wasm`, compilado desde `src/calculator.c` con Emscripten (`emcc -O3 --no-entry -s STANDALONE_WASM`)
 
 ---
@@ -66,15 +66,15 @@ Configuración: calentamiento de 200,000 operaciones y 5 corridas de 2,000,000 o
 
 | Operación | JavaScript (prom.) | WebAssembly (prom.) | Corridas JS | Corridas WASM |
 | :--- | :---: | :---: | :--- | :--- |
-| Suma básica | **15.2 ms** | 26.4 ms | 18.4, 15.5, 14.8, 13.6, 13.5 | 26.4, 26.9, 26.2, 26.4, 26.2 |
-| Factorial iterativo (n 10–20) | **33.8 ms** | 39.3 ms | 33.1, 34.4, 33.0, 33.5, 34.8 | 39.5, 39.9, 39.7, 38.9, 38.6 |
+| Suma básica | **29.4 ms** | 82.4 ms | 40.7, 28.6, 26.4, 25.9, 25.5 | 82.7, 83.7, 82.6, 80.7, 82.3 |
+| Factorial iterativo (n 10–20) | **67.7 ms** | 109.8 ms | 72.1, 67.8, 66.4, 66.2, 66.2 | 104.7, 108.3, 111.7, 117.6, 106.9 |
 
 ### Preguntas de cierre
 
 1. **¿Qué tarea corresponde a JavaScript y cuál a WebAssembly?** JavaScript gestiona la interfaz: eventos de botones, DOM, estado de la calculadora, formato de resultados y registro. WebAssembly es el motor numérico: recibe `f64`, calcula (suma, resta, multiplicación, división, potencia, factorial) y devuelve el resultado.
 2. **¿Por qué `5.5!` se rechaza y `171!` produce infinito?** `5.5!` está fuera del dominio del factorial clásico (no es entero), así que se devuelve `NaN`. `171!` sí es válido matemáticamente, pero su valor supera el máximo de un `double`, así que IEEE 754 lo representa como `Infinity`.
-3. **¿Cuál fue más rápido? ¿La diferencia incluye un cambio de contexto del sistema operativo?** En mis mediciones JavaScript fue más rápido en ambos casos: suma 15.2 ms frente a 26.4 ms, y factorial 33.8 ms frente a 39.3 ms. Son operaciones muy pequeñas: el JIT de V8 optimiza el JavaScript al mismo nivel que WASM, y cada llamada JS→WASM paga la sobrecarga de cruce de frontera (*call boundary overhead*). Esa sobrecarga **no** es un cambio de contexto del sistema operativo: todo ocurre en el mismo hilo y proceso del navegador; solo es el coste de la transición entre los dos entornos de ejecución del motor.
+3. **¿Cuál fue más rápido? ¿La diferencia incluye un cambio de contexto del sistema operativo?** En mis mediciones JavaScript fue más rápido en ambos casos: suma 29.4 ms frente a 82.4 ms (unas 2.8 veces más rápido) y factorial 67.7 ms frente a 109.8 ms (unas 1.6 veces más rápido). La diferencia es menor en factorial porque cada llamada hace más trabajo (un bucle de 10 a 20 multiplicaciones), así que el costo fijo de cruzar a WASM pesa menos. Son operaciones muy pequeñas: el JIT de V8 optimiza el JavaScript al mismo nivel que WASM, y cada llamada JS→WASM paga la sobrecarga de cruce de frontera (*call boundary overhead*). Esa sobrecarga **no** es un cambio de contexto del sistema operativo: todo ocurre en el mismo hilo y proceso del navegador; solo es el coste de la transición entre los dos entornos de ejecución del motor.
 
 ## Captura
 
-![Panel de la calculadora con 5! = 120 y benchmark](captura.png)
+![Panel con las funciones activas y el benchmark de factorial en Chrome 148](captura.png)
