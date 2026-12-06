@@ -291,8 +291,13 @@ function ejecutarCalculo() {
        * 2. Llama a state.wasmExports.potencia(prev, current).
        * 3. Asigna el valor a 'resultado' y registra el log.
        * ================================================================ */
-      alert('Actividad 3.1 pendiente: conectar potencia con WebAssembly.');
-      return;
+      if (typeof state.wasmExports.potencia !== 'function') {
+        agregarLog('La función potencia no está exportada por el módulo WASM.', 'error');
+        return;
+      }
+      resultado = state.wasmExports.potencia(prev, current);
+      agregarLog(`WASM: potencia(${prev}, ${current}) => ${resultado}`, 'wasm');
+      break;
 
     default:
       return;
@@ -324,8 +329,13 @@ function ejecutarOperacionCientifica(tipo) {
      * 3. Asigna a 'resultado', muestra la traza en agregarLog() y
      *    guarda state.previousOperand = `${valor}!`.
      * ================================================================ */
-    alert('Actividad 3.2 pendiente: conectar factorial con WebAssembly.');
-    return;
+    if (typeof state.wasmExports.factorial !== 'function') {
+      agregarLog('La función factorial no está exportada por el módulo WASM.', 'error');
+      return;
+    }
+    resultado = state.wasmExports.factorial(valor);
+    agregarLog(`WASM: factorial(${valor}) => ${resultado}`, 'wasm');
+    state.previousOperand = `${valor}!`;
   }
 
   state.currentOperand = formatearResultado(resultado);
