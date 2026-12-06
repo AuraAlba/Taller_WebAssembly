@@ -21,19 +21,97 @@
 
 ## Actividad 2. Implementación en C
 
-- **`potencia`**: devuelve `1.0` si el exponente es `0`. En cualquier otro caso delega en `pow()`, que devuelve `NAN` cuando la base es negativa y el exponente decimal.
-- **`factorial`**:
-  1. Devuelve `NAN` si `n` es NaN, si `n < 0` o si `floor(n) != n` (decimales). No trunca.
-  2. Devuelve `INFINITY` si `n > 170`, **antes** del bucle.
-  3. Devuelve `1.0` para `0` y `1`.
-  4. Para el resto multiplica con un `for` de 2 a `n`.
+> Aquí se resume la lógica de cada función. La implementación completa, con sus comentarios, está en [`src/calculator.c`](src/calculator.c): `potencia` en las líneas 91–97 y `factorial` en las líneas 124–141.
+
+Las dos funciones reciben y devuelven `double`, que en WebAssembly es `f64` y en JavaScript es `Number` (IEEE 754 de 64 bits). Así los valores pasan entre JavaScript y WASM sin conversiones. Las dos llevan la macro `WASM_EXPORT` (`EMSCRIPTEN_KEEPALIVE`), que evita que el compilador las elimine y las deja disponibles como exportaciones del módulo.
+
+### 2.1 `double potencia(double base, double exponente)`
+
+1. **Caso exponente cero:** `if (exponente == 0.0) return 1.0;` garantiza x⁰ = 1 para cualquier base (CP-09) sin llamar a la librería.
+2. **Cálculo general:** `return pow(base, exponente);` usa la función de `<math.h>`. Emscripten compila `pow` desde su libm (musl) y la incluye dentro del propio `.wasm`, por eso la función `$potencia` del WAT es larga.
+3. **Casos de borde que resuelve `pow()` según IEEE 754:**
+   - exponente negativo: `pow(0.5, -2) = 4` (CP-10);
+   - base negativa con exponente decimal: `pow(-4, 0.5) = NaN`, porque no tiene resultado real (CP-11).
+
+### 2.2 `double factorial(double n)`
+
+Las validaciones van en orden y cada una retorna de inmediato:
+
+1. **Validación de dominio:** `if (isnan(n) || n < 0.0 || floor(n) != n) return NAN;`
+   - `n < 0.0` rechaza los negativos (CP-05).
+   - `floor(n) != n` detecta la parte decimal **sin truncar**: `floor(5.5) = 5 ≠ 5.5`, así que `5.5!` da `NaN` en lugar de calcular `5!` (CP-06).
+   - `isnan(n)` rechaza una entrada `NaN`. Hace falta porque `NaN < 0` y `floor(NaN) != NaN` no se comportan como un número normal.
+2. **Corte por desbordamiento:** `if (n > 170.0) return INFINITY;` se evalúa **antes del bucle**. 170! ≈ 7.26 × 10³⁰⁶ es el mayor factorial representable en `double`, y 171! supera el máximo (≈ 1.79 × 10³⁰⁸). Este corte devuelve `Infinity` al instante para `171!` (CP-08) y para `1000000000!` (CP-12). Sin él, el bucle haría mil millones de iteraciones en el hilo principal y congelaría la pestaña.
+3. **Casos base:** `if (n == 0.0 || n == 1.0) return 1.0;` cubre 0! = 1 (CP-04) y 1! = 1.
+4. **Producto iterativo:**
+   ```c
+   double resultado = 1.0;
+   for (int i = 2; i <= (int)n; i++) {
+       resultado *= (double)i;
+   }
+   return resultado;
+   ```
+   El contador es `int`: el paso 2 garantiza que `n ≤ 170`, así que cabe sin problema. El acumulador es `double`, para llegar hasta 170! sin desbordar como pasaría con un entero de 32 o 64 bits. Con `-O3` el compilador desenrolla este bucle de 8 en 8 multiplicaciones, como se ve en el WAT de `$factorial`.
+
+### Compilación
+
+```bash
+bash scripts/build.sh   # en Windows: .\scripts\build.ps1
+```
+
+Equivale a `emcc src/calculator.c -O3 --no-entry -s STANDALONE_WASM -s "EXPORTED_FUNCTIONS=[...]" -o solucion/calculator.wasm`, ejecutado dentro del contenedor `emscripten/emsdk`:
+
+- `--no-entry`: el módulo es una librería sin `main`.
+- `STANDALONE_WASM`: genera un `.wasm` independiente, sin el *glue code* de JavaScript de Emscripten.
+- `EXPORTED_FUNCTIONS`: fija las seis funciones que exporta el módulo.
 
 ## Actividad 3. Integración con JavaScript
 
-- `ejecutarCalculo()`: el caso `potencia` llama a `state.wasmExports.potencia(prev, current)` y lo registra en el log.
-- `ejecutarOperacionCientifica()`: el caso `factorial` llama a `state.wasmExports.factorial(valor)`, registra la traza y guarda `previousOperand = "${valor}!"`.
-- En el panel, `potencia` y `factorial` aparecen como **"Implementada y Activa"**.
-- Pruebas en la interfaz: `2^8 = 256` y `5! = 120`.
+> Aquí se resumen los cambios. El código completo está en [`js/app.js`](js/app.js): potencia en las líneas 287–300 (dentro de `ejecutarCalculo()`) y factorial en las líneas 324–339 (dentro de `ejecutarOperacionCientifica()`).
+
+Al cargar la página, `app.js` busca primero `solucion/calculator.wasm` (el módulo compilado) y, si no existe, usa `wasm/calculator.wasm` (el módulo base). Lo instancia con la API de `WebAssembly` y guarda sus exportaciones en `state.wasmExports`. En los dos `TODO` se cambió el `alert(...)` de "pendiente" por la llamada real al módulo.
+
+### 3.1 Potencia, en `ejecutarCalculo()` (operación binaria)
+
+```js
+case 'potencia':
+  if (typeof state.wasmExports.potencia !== 'function') {
+    agregarLog('La función potencia no está exportada por el módulo WASM.', 'error');
+    return;
+  }
+  resultado = state.wasmExports.potencia(prev, current);
+  agregarLog(`WASM: potencia(${prev}, ${current}) => ${resultado}`, 'wasm');
+  break;
+```
+
+1. **Verificación de la exportación:** `typeof ... !== 'function'` evita un `TypeError` si el módulo cargado no exporta `potencia`. En ese caso deja un error en el registro y sale sin cambiar la pantalla.
+2. **Cruce JS → WASM:** `prev` (base) y `current` (exponente) ya son `Number` (`parseFloat` de los operandos). V8 los pasa directamente como `f64` y el retorno `f64` vuelve como `Number`, sin copiar nada a la memoria lineal.
+3. **Traza:** `agregarLog(..., 'wasm')` deja la llamada y su resultado en el panel "Registro de Llamadas".
+4. **`break` en lugar de `return`:** así la ejecución sigue al código común del final de la función. Ese código pasa el resultado por `formatearResultado()` (convierte `NaN` en "Error: Indefinido" e `Infinity` en "Error: Infinito"), limpia la operación pendiente y actualiza la pantalla.
+
+### 3.2 Factorial, en `ejecutarOperacionCientifica()` (operación unaria)
+
+```js
+if (tipo === 'factorial') {
+  if (typeof state.wasmExports.factorial !== 'function') {
+    agregarLog('La función factorial no está exportada por el módulo WASM.', 'error');
+    return;
+  }
+  resultado = state.wasmExports.factorial(valor);
+  agregarLog(`WASM: factorial(${valor}) => ${resultado}`, 'wasm');
+  state.previousOperand = `${valor}!`;
+}
+```
+
+- Tiene la misma verificación de exportación y la misma traza que potencia.
+- Recibe un único operando: `valor`, el número que está en pantalla.
+- `` state.previousOperand = `${valor}!` `` muestra la expresión (por ejemplo, `5!`) en la línea superior del display, encima del resultado.
+- Todas las reglas de dominio (negativos, decimales, n > 170) están en C. JavaScript solo invoca la función y muestra lo que devuelve, sin repetir validaciones.
+
+### Verificación en la interfaz
+
+- Después de recargar con Ctrl + F5, el panel marca `potencia` y `factorial` como **"Implementada y Activa"**.
+- `2^8 = 256` y `5! = 120`. El registro muestra `WASM: potencia(2, 8) => 256` y `WASM: factorial(5) => 120`.
 
 ## Actividad 4. Validación (suite CP-01 a CP-12)
 
