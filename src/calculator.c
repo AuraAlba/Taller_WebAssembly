@@ -89,8 +89,11 @@ double dividir(double a, double b) {
  */
 WASM_EXPORT
 double potencia(double base, double exponente) {
-    // >>> INSERTA TU CÓDIGO AQUÍ (Actividad 2.1) <<<
-    return 0.0;
+    if (exponente == 0.0) {
+        return 1.0;
+    }
+    /* pow() retorna NAN si la base es negativa y el exponente es decimal. */
+    return pow(base, exponente);
 }
 
 /**
@@ -119,6 +122,20 @@ double potencia(double base, double exponente) {
  */
 WASM_EXPORT
 double factorial(double n) {
-    // >>> INSERTA TU CÓDIGO AQUÍ (Actividad 2.2) <<<
-    return 0.0;
+    /* Dominio: negativos, decimales y NaN no tienen factorial clásico. */
+    if (isnan(n) || n < 0.0 || floor(n) != n) {
+        return NAN;
+    }
+    /* Corte antes del bucle: 171! ya desborda un double (> 1.79e308). */
+    if (n > 170.0) {
+        return INFINITY;
+    }
+    if (n == 0.0 || n == 1.0) {
+        return 1.0;
+    }
+    double resultado = 1.0;
+    for (int i = 2; i <= (int)n; i++) {
+        resultado *= (double)i;
+    }
+    return resultado;
 }
